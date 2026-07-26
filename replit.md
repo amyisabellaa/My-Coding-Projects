@@ -1,36 +1,43 @@
-# [Project name]
+# Sentinel AI
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+AI-powered operational intelligence dashboard for monitoring incidents, assessing risk, and coordinating response actions.
 
 ## Run & Operate
 
+- `pnpm --filter @workspace/sentinel-ai run dev` — run the frontend (Vite dev server)
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React 19 + Vite (imported from Next.js project, adapted to Vite)
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- DB: PostgreSQL + Drizzle ORM (provisioned, not yet used by sentinel-ai)
+- Build: Vite (frontend), esbuild (API server)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/sentinel-ai/src/App.tsx` — main dashboard page
+- `artifacts/sentinel-ai/src/components/` — IncidentTable, StatCard
+- `artifacts/sentinel-ai/src/lib/data.ts` — incident data, types, scenario definitions
+- `artifacts/sentinel-ai/src/index.css` — all styles (dark theme, plain CSS)
+- `artifacts/api-server/src/` — Express API server
+- `lib/api-spec/openapi.yaml` — API contract source of truth
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Imported project was Next.js 15 App Router; adapted to Vite since all components are purely client-side (no SSR, no server components, no Next.js APIs used). The `"use client"` directive was removed as it is a no-op in Vite.
+- Plain CSS used throughout (no Tailwind/shadcn in the sentinel-ai UI) — the original project's styles are preserved exactly.
+- Path alias `@/` maps to `artifacts/sentinel-ai/src/` (matches the Next.js `@/*` convention).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Operational overview dashboard with live stat cards (health, incidents, priority, risk)
+- Scenario engine to simulate disruptions (ransomware, phishing, flooding, server failure)
+- Incident timeline feed and AI priority action recommendation
+- Full incidents table with severity badges, status, team, and recommendations
+- Responsive layout (sidebar collapses on mobile)
 
 ## User preferences
 
@@ -38,8 +45,5 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Vite requires `PORT` and `BASE_PATH` env vars at startup; these are injected by the managed workflow.
+- Do not run `pnpm dev` at workspace root — use `WorkflowsRestart` with the managed workflow name instead.
